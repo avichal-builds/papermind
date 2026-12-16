@@ -6,7 +6,7 @@
 <link rel="manifest" href="/static/manifest.webmanifest">
 <link rel="icon" href="/static/icon-192.png">
 <link rel="apple-touch-icon" href="/static/icon-180.png">
-<title>PDF Helper</title>
+<title>PaperMind</title>
 <style>
 :root{color-scheme:light dark;--line:#8884;--soft:#8882;--accent:#2563eb}
 *{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,sans-serif;height:100dvh}
@@ -105,13 +105,13 @@ header,#shade{display:none}
   </form>
 </div>
 <dialog id="howto">
-  <h3>Install PDF Helper</h3>
+  <h3>Install PaperMind</h3>
   <p id="howto-text"></p>
   <form method="dialog"><button class="primary">Got it</button></form>
 </dialog>
 <div id="app" hidden>
   <aside>
-    <div class="brand"><span>PDF</span> Helper</div>
+    <div class="brand"><span>PDF</span> PaperMind</div>
     <button id="pick" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
       <strong id="pick-title">Upload PDF</strong>
@@ -126,7 +126,7 @@ header,#shade{display:none}
   </aside>
   <div id="shade"></div>
   <main>
-    <header><button id="menu" type="button" aria-label="Open documents">☰</button><span id="docname">PDF Helper</span></header>
+    <header><button id="menu" type="button" aria-label="Open documents">☰</button><span id="docname">PaperMind</span></header>
     <iframe id="pdf" title="Your PDF" tabindex="-1" hidden></iframe>
     <button id="read" type="button" aria-pressed="false" hidden>📖 Read PDF</button>
     <div id="chat"></div>
@@ -192,7 +192,7 @@ async function loadDocs() {
     row.append(open, del);
     return row;
   }));
-  $("docname").textContent = docs.find(d => d.id === current)?.name || "PDF Helper";
+  $("docname").textContent = docs.find(d => d.id === current)?.name || "PaperMind";
   if (!docs.some(d => d.id === current)) select(docs.length ? docs[0].id : null);
 }
 

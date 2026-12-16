@@ -1,6 +1,6 @@
 {
-  "name": "PDF Helper",
-  "short_name": "PDF Helper",
+  "name": "PaperMind",
+  "short_name": "PaperMind",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

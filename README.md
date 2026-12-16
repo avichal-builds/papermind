@@ -1,10 +1,10 @@
 <div align="center">
 
-# PDF Helper
+# PaperMind
 
 **Upload a PDF and ask it anything.**
 
-[![PDF Helper demo](docs/demo.gif)](docs/demo.mp4)
+[![PaperMind demo](docs/demo.gif)](docs/demo.mp4)
 
 [▶ Watch the 15-second video](docs/demo.mp4)
 
@@ -31,8 +31,8 @@ Python, Flask, SQLite, Google Gemini, pypdf, and plain HTML, CSS and JavaScript.
 ## Run it
 
 ```bash
-git clone https://github.com/avichal-builds/pdf-helper.git
-cd pdf-helper
+git clone https://github.com/avichal-builds/papermind.git
+cd papermind
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 echo "GEMINI_API_KEY=your-key" > .env      # free key: https://aistudio.google.com
