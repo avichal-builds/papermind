@@ -1,0 +1,7 @@
+.env
+.venv/
+data/
+outputs/
+__pycache__/
+*.pyc
+*.pdf

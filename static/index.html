@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="icon" href="/static/icon-192.png">
+<link rel="apple-touch-icon" href="/static/icon-180.png">
+<title>PDF Helper</title>
+<style>
+:root{color-scheme:light dark;--line:#8884;--soft:#8882;--accent:#2563eb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,sans-serif;height:100dvh}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;padding:.55rem .8rem;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit}
+button{cursor:pointer}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button:disabled{opacity:.5}
+#welcome{position:relative;min-height:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4rem;padding:2rem;overflow:hidden;color:#fff;
+  background:linear-gradient(120deg,#1e1b4b,#4c1d95,#0e7490,#1e1b4b);background-size:300% 300%;animation:flow 18s ease infinite}
+@keyframes flow{50%{background-position:100% 100%}}
+.sheets i{position:absolute;bottom:-160px;width:80px;height:105px;border-radius:8px;opacity:.13;animation:rise 22s linear infinite;
+  background:#fff repeating-linear-gradient(#0000 0 12px,#64748b 12px 15px)}
+.sheets i:nth-child(1){left:6%}.sheets i:nth-child(2){left:22%;animation-delay:-9s;animation-duration:28s}
+.sheets i:nth-child(3){left:41%;animation-delay:-15s}.sheets i:nth-child(4){left:60%;animation-delay:-4s;animation-duration:26s}
+.sheets i:nth-child(5){left:76%;animation-delay:-18s}.sheets i:nth-child(6){left:90%;animation-delay:-11s;animation-duration:31s}
+@keyframes rise{to{transform:translateY(-130vh) rotate(40deg)}}
+.hero,.card{position:relative}.hero{max-width:360px;text-align:center}.hero h1{font-size:2.1rem;line-height:1.15;margin:1.2rem 0 .4rem}.hero p{opacity:.8;margin:0}
+.paper{position:relative;width:150px;height:190px;margin:auto;padding:18px 16px;border-radius:12px;background:#fff;box-shadow:0 20px 50px #0007;transform:rotate(-5deg);overflow:hidden;text-align:left}
+.paper b{color:#dc2626;font-size:1.3rem}.paper span{display:block;height:7px;border-radius:4px;background:#cbd5e1;margin-top:13px}.paper span:nth-of-type(even){width:70%}
+.paper em{position:absolute;left:0;right:0;top:0;height:28px;background:linear-gradient(#0000,#22d3ee99,#0000);animation:scan 2.8s ease-in-out infinite alternate}
+@keyframes scan{to{top:162px}}
+.card{width:min(360px,100%);display:flex;flex-direction:column;gap:.8rem;padding:1.6rem;border-radius:22px;background:#ffffff1a;border:1px solid #fff3;backdrop-filter:blur(14px);box-shadow:0 25px 60px #0006}
+.card h2{margin:.2rem 0}.card label{display:flex;flex-direction:column;gap:.25rem;font-size:.85rem}.card input{background:#0004;border-color:#fff4}
+.card .note{margin:0;font-size:.8rem}.card .primary{background:#fff;border-color:#fff;color:#312e81;font-weight:600}
+.tabs{display:flex;gap:.3rem;padding:.3rem;border-radius:14px;background:#0004}.tabs button{flex:1;border:0}.tabs button[aria-pressed=true]{background:#fff;color:#312e81;font-weight:600}
+#autherr{color:#fecaca;min-height:1.5em;text-align:center}
+@media(prefers-reduced-motion:reduce){#welcome,.sheets i,.paper em{animation:none}.sheets i,.paper em{display:none}}
+#app{display:flex;height:100%}
+aside{width:270px;padding:1rem;display:flex;flex-direction:column;gap:.8rem;min-height:0;color:#fff;background:linear-gradient(165deg,#1e1b4b,#4c1d95 55%,#0e7490)}
+.brand{font-size:1.15rem;font-weight:700}.brand span{background:#fff;color:#dc2626;border-radius:6px;padding:.05rem .35rem;font-size:.85rem;margin-right:.2rem}
+#pick{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:1.1rem .6rem;border:2px dashed #fff7;border-radius:18px;background:#ffffff14;transition:.2s}
+#pick:hover,#pick.over{background:#ffffff2e;border-color:#fff;transform:translateY(-2px)}
+#pick svg{width:42px;height:42px;padding:9px;border-radius:50%;background:#fff;fill:none;stroke:#4c1d95;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#pick small{opacity:.75;font-size:.75rem}#pick.busy{opacity:1}#pick.busy svg{animation:bounce .7s ease-in-out infinite alternate}
+@keyframes bounce{to{transform:translateY(-6px)}}
+.label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;opacity:.65}
+#docs{flex:1;min-height:0;overflow:auto}#docs:empty::after{content:"Nothing here yet";opacity:.6;font-size:.85rem}
+.doc{display:flex;align-items:center;margin-bottom:.45rem;border-radius:12px;background:#ffffff14;border:1px solid transparent}
+.doc:hover{background:#ffffff24}.doc.on{background:#fff;color:#312e81;font-weight:600}
+.doc button{border:0}.doc button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc button:first-child::before{content:"PDF";font-size:.62rem;font-weight:700;background:#dc2626;color:#fff;border-radius:4px;padding:.15rem .25rem;margin-right:.5rem;vertical-align:middle}
+.doc button:last-child{opacity:.55}.doc button:last-child:hover{opacity:1;color:#ef4444}
+.me{display:flex;align-items:center;gap:.6rem}.me i{width:34px;height:34px;border-radius:50%;background:#fff;color:#4c1d95;display:grid;place-items:center;font-style:normal;font-weight:700;text-transform:uppercase}
+#who{flex:1;overflow:hidden;text-overflow:ellipsis}.me button{border-color:#fff5}
+main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;position:relative;isolation:isolate;
+  background:radial-gradient(circle at 85% 0,#7c3aed26,#0000 45%),radial-gradient(circle at 0 100%,#0891b226,#0000 45%)}
+#pdf{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:-1;opacity:.13;pointer-events:none}
+#read{position:absolute;top:.7rem;right:1.2rem;z-index:2;background:Canvas}
+main.reading #pdf{position:static;flex:1;min-height:0;opacity:1;pointer-events:auto;z-index:0}
+main.reading #chat,main.reading #ask,main.reading #err{display:none}
+#chat{flex:1;min-height:0;overflow:auto;padding:3.8rem max(1rem,calc(50% - 380px)) 1rem}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 1rem;padding:.6rem .9rem;border-radius:14px;width:fit-content;max-width:100%;background:color-mix(in srgb,Canvas 90%,transparent);border:1px solid var(--line)}
+.msg.user{background:var(--accent);border-color:var(--accent);color:#fff;max-width:85%;margin-left:auto}
+.note{opacity:.65}
+#ask{display:flex;gap:.5rem;padding:.8rem max(1rem,calc(50% - 380px))}#q{flex:1;resize:none;background:Canvas}
+#err{color:#dc2626;min-height:1.5em;text-align:center}
+.install{background:linear-gradient(90deg,#f59e0b,#ec4899)!important;border:0!important;color:#fff!important;font-weight:700;box-shadow:0 6px 18px #ec489955}
+.credit{margin:0;text-align:center;font-size:.8rem;opacity:.85}.credit a{color:inherit;font-weight:700}
+#howto{max-width:min(340px,90vw);border:1px solid var(--line);border-radius:16px}#howto::backdrop{background:#0008}
+header,#shade{display:none}
+@media(max-width:720px){
+  #welcome{flex-direction:column;justify-content:flex-start;gap:1.2rem;padding:max(1.2rem,env(safe-area-inset-top)) 1rem 1.2rem}
+  .paper{display:none}.hero h1{font-size:1.6rem;margin:0 0 .3rem}.hero p{font-size:.9rem}.card{padding:1.2rem}
+  aside{position:fixed;inset:0 auto 0 0;z-index:20;width:min(300px,85vw);transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility .25s;
+    padding-top:max(1rem,env(safe-area-inset-top));padding-bottom:max(1rem,env(safe-area-inset-bottom))}
+  #app.menu-open aside{transform:none;visibility:visible}
+  #app.menu-open #shade{display:block;position:fixed;inset:0;z-index:10;background:#0008}
+  header{display:flex;align-items:center;gap:.6rem;padding:max(.5rem,env(safe-area-inset-top)) .7rem .5rem;border-bottom:1px solid var(--line)}
+  #docname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;margin-right:7.5rem}
+  #read{top:max(.5rem,env(safe-area-inset-top))}
+  #chat{padding:1rem .8rem}
+  #ask{padding:.6rem .7rem max(.6rem,env(safe-area-inset-bottom))}
+  input,#q{font-size:16px}.msg.user{max-width:92%}.doc button{min-height:44px}
+}
+</style>
+<div id="welcome" hidden>
+  <div class="sheets" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <section class="hero">
+    <div class="paper" aria-hidden="true"><b>PDF</b><span></span><span></span><span></span><span></span><span></span><em></em></div>
+    <h1>Talk to your PDFs</h1>
+    <p>Upload a document, then search it, count words, make questions and ask anything.</p>
+  </section>
+  <form id="auth" class="card">
+    <div class="tabs">
+      <button type="button" id="tab-login" aria-pressed="true">Login</button>
+      <button type="button" id="tab-register" aria-pressed="false">Create account</button>
+    </div>
+    <h2 id="title">Welcome back</h2>
+    <label>Username<input id="user" autocomplete="username" required></label>
+    <label>Password<input id="pass" type="password" autocomplete="current-password" required></label>
+    <label id="again-row" hidden>Confirm password<input id="again" type="password" autocomplete="new-password"></label>
+    <p id="hint" class="note" hidden>Username: 3-30 letters or numbers. Password: at least 8 characters.</p>
+    <button class="primary" id="go">Login</button>
+    <div id="autherr" role="alert"></div>
+    <button type="button" class="install">⬇ Install app</button>
+    <p class="credit">Made by <a href="https://www.linkedin.com/in/avichal-tiwari-366730253/" target="_blank" rel="noopener">Avichal</a></p>
+  </form>
+</div>
+<dialog id="howto">
+  <h3>Install PDF Helper</h3>
+  <p id="howto-text"></p>
+  <form method="dialog"><button class="primary">Got it</button></form>
+</dialog>
+<div id="app" hidden>
+  <aside>
+    <div class="brand"><span>PDF</span> Helper</div>
+    <button id="pick" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      <strong id="pick-title">Upload PDF</strong>
+      <small>Click or drop a file here · max 50 MB</small>
+    </button>
+    <input id="file" type="file" accept="application/pdf,.pdf" hidden>
+    <button type="button" class="install">⬇ Install app</button>
+    <div class="label">Your documents</div>
+    <div id="docs"></div>
+    <div class="me"><i id="avatar" aria-hidden="true"></i><span id="who"></span><button id="logout">Logout</button></div>
+    <p class="credit">Made by <a href="https://www.linkedin.com/in/avichal-tiwari-366730253/" target="_blank" rel="noopener">Avichal</a></p>
+  </aside>
+  <div id="shade"></div>
+  <main>
+    <header><button id="menu" type="button" aria-label="Open documents">☰</button><span id="docname">PDF Helper</span></header>
+    <iframe id="pdf" title="Your PDF" tabindex="-1" hidden></iframe>
+    <button id="read" type="button" aria-pressed="false" hidden>📖 Read PDF</button>
+    <div id="chat"></div>
+    <div id="err" role="alert"></div>
+    <form id="ask">
+      <textarea id="q" rows="2" placeholder="Ask anything about this PDF..." disabled></textarea>
+      <button class="primary" id="send" disabled>Send</button>
+    </form>
+  </main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let current = null, timer = null, shown = "";
+const inlinePdf = navigator.pdfViewerEnabled !== false && !matchMedia("(pointer: coarse)").matches;
+const menu = open => $("app").classList.toggle("menu-open", open);
+
+async function api(url, options = {}) {
+  options.headers = { "X-App": "pdf", ...options.headers };
+  if (options.json) {
+    options.body = JSON.stringify(options.json);
+    options.headers["Content-Type"] = "application/json";
+  }
+  const res = await fetch(url, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401 && url !== "/api/login") showAuth();
+    throw new Error(data.error || "Something went wrong.");
+  }
+  return data;
+}
+
+// All user and PDF text goes in with textContent, never as HTML.
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function showAuth() {
+  clearTimeout(timer); current = null; shown = "";
+  $("chat").replaceChildren(); $("docs").replaceChildren(); $("q").value = "";
+  $("app").hidden = true; $("welcome").hidden = false; menu(false);
+  showPdf(null);
+}
+
+async function start() {
+  try { $("who").textContent = (await api("/api/me")).username; $("avatar").textContent = $("who").textContent[0]; } catch { return showAuth(); }
+  $("welcome").hidden = true; $("app").hidden = false;
+  await loadDocs();
+}
+
+async function loadDocs() {
+  const docs = await api("/api/docs");
+  $("docs").replaceChildren(...docs.map(doc => {
+    const row = el("div", "", "doc" + (doc.id === current ? " on" : ""));
+    const open = el("button", doc.name);
+    open.title = doc.name;
+    open.onclick = () => { select(doc.id); menu(false); };
+    const del = el("button", "✕");
+    del.title = "Delete";
+    del.onclick = () => remove(doc);
+    row.append(open, del);
+    return row;
+  }));
+  $("docname").textContent = docs.find(d => d.id === current)?.name || "PDF Helper";
+  if (!docs.some(d => d.id === current)) select(docs.length ? docs[0].id : null);
+}
+
+// Show the chosen PDF faintly behind the chat; the button brings it to the front.
+function showPdf(id) {
+  if (id && inlinePdf) $("pdf").src = `/api/docs/${id}/pdf#toolbar=0&navpanes=0&view=FitH`;
+  else $("pdf").removeAttribute("src");
+  $("pdf").hidden = !id || !inlinePdf;
+  $("read").hidden = !id;
+  reading(false);
+}
+
+function reading(on) {
+  document.querySelector("main").classList.toggle("reading", on);
+  $("read").setAttribute("aria-pressed", on);
+  $("read").textContent = on ? "💬 Back to chat" : "📖 Read PDF";
+  $("pdf").tabIndex = on ? 0 : -1;
+}
+
+function select(id) {
+  if (id !== current) showPdf(id);
+  current = id; shown = "";
+  clearTimeout(timer);
+  $("err").textContent = "";
+  $("q").disabled = $("send").disabled = !id;
+  $("chat").replaceChildren(el("p", id ? "" : "Upload a PDF to get started.", "note"));
+  if (id) { loadDocs(); refresh(); }
+}
+
+async function refresh() {
+  const id = current;
+  clearTimeout(timer);
+  let data;
+  try { data = await api(`/api/docs/${id}/messages`); }
+  catch (e) { if (current === id) { $("err").textContent = e.message; timer = setTimeout(refresh, 3000); } return; }
+  if (current !== id) return;
+  const working = data.messages.some(m => m.working);
+  $("send").disabled = working;
+  const snapshot = JSON.stringify(data);
+  if (snapshot !== shown) {
+    shown = snapshot;
+    const nodes = data.messages.map(m => {
+      const node = el("div", m.text, "msg " + m.role);
+      if (m.working) node.append(el("div", (m.activity || "Thinking") + "...", "note"));
+      return node;
+    });
+    if (!nodes.length) nodes.push(el("p", 'Try: "Summarize this", "How many times does the word X appear?", "Make 5 questions from page 3"', "note"));
+    $("chat").replaceChildren(...nodes);
+    $("chat").scrollTop = $("chat").scrollHeight;
+  }
+  if (working) timer = setTimeout(refresh, 1500);
+}
+
+async function remove(doc) {
+  if (!confirm(`Delete "${doc.name}" and its chat?`)) return;
+  try { await api(`/api/docs/${doc.id}`, { method: "DELETE" }); await loadDocs(); }
+  catch (e) { $("err").textContent = e.message; }
+}
+
+let mode = "login";
+function setMode(next) {
+  mode = next;
+  const creating = mode === "register";
+  $("tab-login").setAttribute("aria-pressed", !creating);
+  $("tab-register").setAttribute("aria-pressed", creating);
+  $("title").textContent = creating ? "Create your account" : "Welcome back";
+  $("go").textContent = creating ? "Create account" : "Login";
+  $("again-row").hidden = $("hint").hidden = !creating;
+  $("again").required = creating;
+  $("again").value = $("pass").value = $("autherr").textContent = "";
+  $("pass").autocomplete = creating ? "new-password" : "current-password";
+}
+$("tab-login").onclick = () => setMode("login");
+$("tab-register").onclick = () => setMode("register");
+$("read").onclick = () => {
+  if (inlinePdf) reading($("read").getAttribute("aria-pressed") !== "true");
+  else window.open(`/api/docs/${current}/pdf`, "_blank");
+};
+$("menu").onclick = () => menu(true);
+
+// Chrome and Edge offer a real install prompt; other browsers only support doing it from their menu.
+let installPrompt = null;
+const installButtons = [...document.querySelectorAll(".install")];
+if (matchMedia("(display-mode: standalone)").matches) installButtons.forEach(b => b.hidden = true);
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; });
+addEventListener("appinstalled", () => installButtons.forEach(b => b.hidden = true));
+installButtons.forEach(b => b.onclick = async () => {
+  if (installPrompt) {
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    return;
+  }
+  $("howto-text").textContent = /iPhone|iPad/.test(navigator.userAgent)
+    ? "Tap the Share button, then choose Add to Home Screen."
+    : "Open your browser menu (⋮) and choose Install app or Add to Home screen.";
+  $("howto").showModal();
+});
+$("shade").onclick = () => menu(false);
+
+$("auth").onsubmit = async e => {
+  e.preventDefault();
+  if (mode === "register" && $("pass").value !== $("again").value) {
+    $("autherr").textContent = "The two passwords do not match.";
+    return;
+  }
+  try {
+    await api("/api/" + mode, { method: "POST", json: { username: $("user").value, password: $("pass").value } });
+    $("auth").reset(); setMode("login");
+    start();
+  } catch (err) { $("autherr").textContent = err.message; }
+};
+$("logout").onclick = async () => { await api("/api/logout", { method: "POST" }); showAuth(); };
+$("pick").onclick = () => $("file").click();
+async function uploadFile(file) {
+  if (!file || $("pick").disabled) return;
+  const form = new FormData();
+  form.append("file", file);
+  $("pick").disabled = true;
+  $("pick").classList.add("busy");
+  $("pick-title").textContent = "Uploading...";
+  $("err").textContent = "";
+  try { const doc = await api("/api/docs", { method: "POST", body: form }); current = doc.id; showPdf(doc.id); await loadDocs(); select(doc.id); menu(false); }
+  catch (e) { $("err").textContent = e.message; }
+  $("pick").disabled = false;
+  $("pick").classList.remove("busy");
+  $("pick-title").textContent = "Upload PDF";
+}
+$("file").onchange = () => { const file = $("file").files[0]; $("file").value = ""; uploadFile(file); };
+
+// A file can be dropped anywhere in the app; without this the browser would leave the page.
+$("app").ondragover = e => { e.preventDefault(); $("pick").classList.add("over"); };
+$("app").ondragleave = e => { if (!$("app").contains(e.relatedTarget)) $("pick").classList.remove("over"); };
+$("app").ondrop = e => { e.preventDefault(); $("pick").classList.remove("over"); uploadFile(e.dataTransfer.files[0]); };
+$("ask").onsubmit = async e => {
+  e.preventDefault();
+  const text = $("q").value.trim();
+  if (!text || $("send").disabled) return;
+  $("send").disabled = true; $("err").textContent = "";
+  try { await api(`/api/docs/${current}/messages`, { method: "POST", json: { text } }); $("q").value = ""; }
+  catch (err) { $("err").textContent = err.message; }
+  refresh();
+};
+$("q").onkeydown = e => {
+  if (e.key === "Enter" && !e.shiftKey && !matchMedia("(pointer: coarse)").matches && !e.isComposing) { e.preventDefault(); $("ask").requestSubmit(); }
+};
+start();
+</script>
+</html>
